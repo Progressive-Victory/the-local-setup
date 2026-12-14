@@ -75,8 +75,8 @@ Shortcuts for the main repositories exist as command-line flags for the `./attac
 
 - `./attach.sh api [run]`
 - `./attach.sh bot [run|deploy]`
-- `./attach.sh contracts` 
-- `./attach.sh website [run]` 
+- `./attach.sh contracts`
+- `./attach.sh website [run]`
 
 The first argument determines the repo to enter. Passing `run` automatically runs `pnpm dev` in that directory, and passing `deploy` runs `pnpm dev-deploy`.
 
