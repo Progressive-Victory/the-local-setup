@@ -7,7 +7,7 @@ If anything isn't working, check out the [FAQ](#faq). If that doesn't solve your
 ## Prerequisites
 
 - **WSL:** If you're on Windows, you need to have set up [WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
-- **Docker:** Install docker via [Docker Desktop](https://docs.docker.com/desktop). Don't install docker engine (the `docker` package on linux). You'll have to install it from Docker's website or the AUR.
+- **Docker:** Install docker via [Docker Desktop](https://docs.docker.com/desktop). You may also use plain Docker Engine (the `docker` package on linux) if on Linux, but Docker Desktop is recommended. You'll have to install it from Docker's website or the AUR.
 - **Bash or Cmd:** If you're on windows, you should be able to run the `*.bat` files with either Powershell or Cmd. If you're on MacOS or Linux, you should be able to run the `*.sh` files with whatever terminal emulator you use. They do have a shebang for `/usr/bin/env bash`, so nixos users may need special setup for that.
 - **SSH:** If you haven't set up an SSH key or PAT for PV yet, see the [Setting up SSH](#setting-up-ssh) for details on how to do that.
 
@@ -33,6 +33,19 @@ If you've already created a PV ssh key on your github account, all you have to d
 
 If you haven't, follow [this guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) to create your keys. Make sure the keys are named `id_pv[.pub]` on your local computer, or rename them if they're not.
 
+Sometimes your chosen text editor (such as VSCode) may not correctly use your SSH key because your SSH key is ready for the-local-setup, but has not been added to the host operating system, and it will cause commits to fail to the PV repositories when using Github Actions. It is recommended to add the SSH key to your host OS by opening a terminal where your SSH key is and running (on both Windows and Linux):
+
+`ssh-add id_pv`
+
+You can then verify the key has been added by running:
+
+`ssh-add -l`
+
+If the above fails on Windows, you may need to start the SSH agent and make sure it starts up automatically by running:
+
+`Get-Service ssh-agent | Set-Service -StartupType Automatic`
+`Start-Service ssh-agent`
+
 ### Setting up a Github PAT
 
 You'll need a Github PAT (Personal Access Token) to be able to download the container image, since it's private.
@@ -50,7 +63,7 @@ Once the container is running, you can trivially run `./attach.sh` in your termi
 
 The repos are also symlinked to [./pv/](./pv/), and you can open that folder in whichever editor you'd like to edit the files as usual. You still have to run commands (`git pull`, `pnpm dev`, etc.) in an attached terminal, but such is life.
 
-If you use [VSCode](https://code.visualstudio.com/), you can run `code pv.code-workspace` in this directory to launch a workspace preconfigured with all the repositories.
+If you use [VSCode](https://code.visualstudio.com/), you can run `code pv.code-workspace` in this directory to launch a workspace preconfigured with all the repositories. You can edit this file in a text editor to remove repositories you don't want to see, as well as add your fork if necessary.
 
 ### Configuring Environment Variables
 
@@ -62,8 +75,8 @@ Shortcuts for the main repositories exist as command-line flags for the `./attac
 
 - `./attach.sh api [run]`
 - `./attach.sh bot [run|deploy]`
-- `./attach.sh contracts`
-- `./attach.sh website [run]`
+- `./attach.sh contracts` 
+- `./attach.sh website [run]` 
 
 The first argument determines the repo to enter. Passing `run` automatically runs `pnpm dev` in that directory, and passing `deploy` runs `pnpm dev-deploy`.
 
@@ -82,6 +95,23 @@ You can also run `./attach.sh db` to connect directly to the local database.
 ./attach.sh db
 ```
 
+## Adding a Fork for Your First Issue
+
+If this is your first issue, you will not have the ability to directly contribute to the repo until your first issue is completed. the-local-setup allows you to add a fork to the file structure so that it can be ran and executed like the real repositories.
+
+To include your fork, navigate to the-local-setup's files in `/home/install.sh` and open the file in a text editor. Edit this commented portion and include a line that follows the format `./setup_repo.sh [github-username] [name-of-your-fork-repo]`
+```
+### Uncomment and edit for forks you may have
+# ./setup_repo.sh jane-doe the-discord-bot
+# ./setup_repo.sh jane-doe the-website
+```
+
+Doing this will include your fork when it pulls down the repos and put it in a folder next to the other repos. Once edited, run `./start.sh [public|private]`.
+
+If using VSCode, you can then add the fork folder to your `pv.code-workspace` file.
+
+When working on a fork, the normal `run` or `deploy` shortcuts will not work since they are tied to the regular repo folders. To perform actions inside your fork folder such as spinning up the-website or running the bot, you will have to run `./attach.sh`, manually navigate to your fork folder, and run the necessary commands such as `pnpm dev`.
+
 ## Building new Images
 
 If you're not a tech leader, you can safely ignore this section. Have fun coding!
@@ -94,7 +124,7 @@ See the [build README](./build/README.md) for instructions on how to build and p
 
 > Running [start.sh] gave me a merge conflict!
 
-We occationaly update default [home] configurations, which are synced any time you run [start.sh]. This may cause a merge conflict if you have local configurations. Resolve the conflicts to the best of your ability and re-run [start.sh] to fix the issue.
+We occasionally update default [home] configurations, which are synced any time you run [start.sh]. This may cause a merge conflict if you have local configurations. Resolve the conflicts to the best of your ability and re-run [start.sh] to fix the issue.
 
 [home]: ./home/
 [.access-token]: ./.access-token
